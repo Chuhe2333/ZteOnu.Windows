@@ -39,6 +39,8 @@ namespace ZteOnuWindows
 
     internal sealed class ZteRunner
     {
+        public const string InstallDir = @"C:\Program Files\ZteOnu.Windows";
+        public static readonly string InstalledExePath = Path.Combine(InstallDir, "ZteOnu.Windows.exe");
         private const string ResourceName = "ZteOnuWindows.zteonu.exe.gz";
         private Process _process;
         private readonly object _lock = new object();
@@ -191,12 +193,67 @@ namespace ZteOnuWindows
             return s;
         }
 
+        public static void EnsureSelfInstalledAndShortcut(Action<string> log)
+        {
+            try
+            {
+                string currentExe = Assembly.GetExecutingAssembly().Location;
+                Directory.CreateDirectory(InstallDir);
+
+                if (!string.Equals(Path.GetFullPath(currentExe), Path.GetFullPath(InstalledExePath), StringComparison.OrdinalIgnoreCase))
+                {
+                    File.Copy(currentExe, InstalledExePath, true);
+                    if (log != null)
+                    {
+                        log(I18n.T(
+                            "[安装] 已自动同步程序至 " + InstalledExePath,
+                            "[Install] Synced app to " + InstalledExePath));
+                    }
+                }
+
+                string programsDir = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
+                string shortcutPath = Path.Combine(programsDir, "ZteOnu.Windows.lnk");
+                Type shellType = Type.GetTypeFromProgID("WScript.Shell");
+                if (shellType != null)
+                {
+                    object shell = Activator.CreateInstance(shellType);
+                    object shortcut = shellType.InvokeMember(
+                        "CreateShortcut",
+                        BindingFlags.InvokeMethod,
+                        null,
+                        shell,
+                        new object[] { shortcutPath });
+                    Type scType = shortcut.GetType();
+                    scType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, shortcut, new object[] { InstalledExePath });
+                    scType.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, shortcut, new object[] { InstallDir });
+                    scType.InvokeMember("IconLocation", BindingFlags.SetProperty, null, shortcut, new object[] { InstalledExePath + ",0" });
+                    scType.InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { "ZteOnu.Windows" });
+                    scType.InvokeMember("Save", BindingFlags.InvokeMethod, null, shortcut, null);
+                }
+            }
+            catch (Exception ex)
+            {
+                if (log != null)
+                {
+                    log(I18n.T("[提示] 自动安装或创建快捷方式失败：", "[Warn] Auto-install/shortcut failed: ") + ex.Message);
+                }
+            }
+        }
+
         public static string EnsureCoreExtracted()
         {
-            string baseDir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "ZteOnu.Windows");
-            Directory.CreateDirectory(baseDir);
+            string baseDir = InstallDir;
+            try
+            {
+                Directory.CreateDirectory(baseDir);
+            }
+            catch
+            {
+                baseDir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "ZteOnu.Windows");
+                Directory.CreateDirectory(baseDir);
+            }
 
             string exePath = Path.Combine(baseDir, "zteonu.exe");
             Assembly asm = Assembly.GetExecutingAssembly();

@@ -16,8 +16,8 @@ A native Windows Fluent GUI wrapper around [Septrum101/zteOnu](https://github.co
 
 ## Features
 
-- **Single-File Portable**: Bundles the compiled `zteOnu` core directly inside `ZteOnu.Windows.exe` — double-click and run.
-- **Instant Bilingual UI**: Switch between **中文** and **English** anytime from the header bar (auto-detects system UI language on launch).
+- **Single-File Auto-Install**: Bundles the compiled `zteOnu` core directly inside `ZteOnu.Windows.exe`; on launch it automatically installs itself to `C:\Program Files\ZteOnu.Windows\` and creates a Start Menu shortcut.
+- **Instant Bilingual UI**: Defaults to Chinese with a one-click **中文 / English** toggle in the header bar.
 - **Full `webFac` Protocol Coverage**: Auto-negotiates **V1**, **V2**, **V3 (`rerand22` for 2024/2025 firmware & `rerand34` for 2026 firmware)**, and **M (MIPS)**.
 - **Visual Network Interface & MAC Picker**: Lists active local adapters with IPv4 and MAC addresses; supports route auto-detection, interface pinning (`--iface`), or custom client MAC override (`-m`).
 - **Three Telnet Modes**:

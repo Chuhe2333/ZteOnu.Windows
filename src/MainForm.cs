@@ -102,6 +102,7 @@ namespace ZteOnuWindows
             ApplyLanguage();
             LoadNetworkAdapters();
             AppendWelcome();
+            ZteRunner.EnsureSelfInstalledAndShortcut(AppendLog);
 
             FormClosing += delegate(object sender, FormClosingEventArgs e)
             {

@@ -10,9 +10,7 @@ namespace ZteOnuWindows
 
     internal static class I18n
     {
-        public static UiLang Current = CultureInfo.CurrentUICulture.Name.StartsWith("zh")
-            ? UiLang.Zh
-            : UiLang.En;
+        public static UiLang Current = UiLang.Zh;
 
         public static string T(string zh, string en)
         {
